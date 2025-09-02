@@ -1,0 +1,58 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<div class="content ms-5 mt-3">
+  <h1 class="text-center">All Products</h1><hr>
+
+  <div class="row">
+    <!-- success message -->
+    {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+    {% endif %}
+
+      <!-- Product -->
+    {% for product in products %}
+      <div class="col-sm-12 col-md-6 col-lg-3 mb-4">
+        <div class="card">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top" style="height:12rem;" alt="{{ product.name }}">
+          {% else %}
+            <img src="https://www.shutterstock.com/image-vector/default-ui-image-placeholder-wireframes-600nw-1037719192.jpg" class="card-img-top" style="height:12rem;" alt="{{ product.name }}">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="card-text">{{ product.price }} Tk</p>
+
+            <div class="d-flex justify-content-between">
+              <!-- View Button -->
+              <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-primary">View</a>
+
+              <!-- Add to Cart Form -->
+              {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                  {% csrf_token %}
+                  <!-- stock kom hole disabled hobe -->
+                  {% if product.stock > 0 %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-outline-warning">Add to Cart</button>
+                  {% else %}
+                    <button type="submit" class="btn btn-warning" disabled>Out of Stock</button>
+                  {% endif %}
+                </form>
+              {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-sm">Login</a>
+              {% endif %}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
